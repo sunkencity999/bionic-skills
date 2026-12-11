@@ -121,4 +121,4 @@ The conventions used here: the folder name is the skill name, the description sa
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT, © 2026 Christopher Bradford. See [LICENSE](LICENSE).
