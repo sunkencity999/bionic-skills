@@ -1,0 +1,36 @@
+#!/bin/sh
+# Runs Stealth Siphon for Bionic.
+#   siphon mcp            start the MCP server on stdio (this is what Bionic's MCP connection runs)
+#   siphon fetch URL ...  any other arguments go to the stealthsiphon command line
+# It picks a Node that can load stealthsiphon's native SQLite module, and keeps Bionic's
+# crawl results and watches in ~/bionic-memory/stealthsiphon instead of inside the repo.
+REPO="${STEALTHSIPHON_DIR:-$HOME/stealthsiphon}"
+if [ ! -f "$REPO/bin/mcp.js" ]; then
+  echo "stealthsiphon was not found at $REPO. Set STEALTHSIPHON_DIR or clone it there." >&2
+  exit 1
+fi
+if [ ! -d "$REPO/node_modules" ]; then
+  echo "stealthsiphon has no node_modules. Run: cd $REPO && npm install" >&2
+  exit 1
+fi
+: "${DATA_DIR:=${BIONIC_MEMORY_DIR:-$HOME/bionic-memory}/stealthsiphon}"
+export DATA_DIR
+mkdir -p "$DATA_DIR"
+
+NODE=""
+for n in "$HOME"/.nvm/versions/node/*/bin/node /opt/homebrew/bin/node /usr/local/bin/node "$(command -v node 2>/dev/null)"; do
+  [ -x "$n" ] || continue
+  if "$n" -e "new (require('$REPO/node_modules/better-sqlite3'))(':memory:').close()" >/dev/null 2>&1; then
+    NODE="$n"
+    break
+  fi
+done
+if [ -z "$NODE" ]; then
+  echo "No installed Node can load stealthsiphon's SQLite module. Run: cd $REPO && npm rebuild better-sqlite3" >&2
+  exit 1
+fi
+
+if [ "$1" = "mcp" ]; then
+  exec "$NODE" "$REPO/bin/mcp.js"
+fi
+exec "$NODE" "$REPO/bin/siphon.js" "$@"

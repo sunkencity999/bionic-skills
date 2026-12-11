@@ -1,0 +1,6 @@
+# Built from ui.swift by install.sh or computer-use/build.sh
+computer-use/ui
+
+__pycache__/
+*.pyc
+.DS_Store
