@@ -38,6 +38,7 @@ description: Set reminders, alarms, or scheduled/recurring jobs — "remind me a
 ## List / cancel
 - List bionic jobs: `launchctl list | grep com.bionic` and `ls ~/Library/LaunchAgents/com.bionic.*`
 - Cancel: `launchctl bootout gui/$(id -u)/com.bionic.JOBNAME && rm ~/Library/LaunchAgents/com.bionic.JOBNAME.plist`
+- A job must NOT retire itself from inside its own script: `launchctl bootout` can kill the running instance before later lines (like `rm`) ever execute, leaving orphan files. If a one-shot job truly needs to remove itself, do all file cleanup FIRST and make bootout the very last command — or better, leave retirement to the user or agent.
 - Pending reminders: `osascript -e 'tell app "Reminders" to get name of reminders whose completed is false'`
 
 ## Rules
